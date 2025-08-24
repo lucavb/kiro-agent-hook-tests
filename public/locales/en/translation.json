@@ -1,0 +1,10 @@
+{
+    "appTitle": "Todo List",
+    "addTask": "Add Task",
+    "deleteTask": "Delete",
+    "taskPlaceholder": "Enter a new task...",
+    "noTasks": "No tasks yet. Add one above!",
+    "languageSelector": "Language:",
+    "taskCount": "{{count}} task",
+    "taskCount_plural": "{{count}} tasks"
+}
