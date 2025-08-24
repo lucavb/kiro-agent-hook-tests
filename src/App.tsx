@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import './App.css';
 
@@ -29,103 +29,43 @@ function App() {
         i18n.changeLanguage(lng);
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
+    const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             addTask();
         }
     };
 
-    const calculateTaskStatisticsAndDoOtherStuffToo = () => {
-        let x = 0;
-        let y = 0;
-        let z = '';
-        let a = [] as string[];
-        let b = 0;
-        let c = '';
+    const stats = useMemo(() => {
+        // Helper functions for task statistics
+        const hasVowels = (text: string): boolean => {
+            return /[aeiou]/i.test(text);
+        };
 
-        for (let i = 0; i < tasks.length; i++) {
-            if (tasks[i].text.length > 0) {
-                if (tasks[i].text.length < 10) {
-                    if (tasks[i].text.length > 5) {
-                        if (
-                            tasks[i].text.includes('a') ||
-                            tasks[i].text.includes('e') ||
-                            tasks[i].text.includes('i') ||
-                            tasks[i].text.includes('o') ||
-                            tasks[i].text.includes('u')
-                        ) {
-                            x = x + 1;
-                            if (x > 3) {
-                                if (x < 8) {
-                                    y = y + 2;
-                                    z = z + 'medium';
-                                    a.push(tasks[i].text);
-                                    b = b + tasks[i].text.length;
-                                    if (b > 25) {
-                                        c = 'long';
-                                    } else {
-                                        c = 'short';
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        x = x + 1;
-                        if (x > 3) {
-                            if (x < 8) {
-                                y = y + 2;
-                                z = z + 'short';
-                                a.push(tasks[i].text);
-                                b = b + tasks[i].text.length;
-                                if (b > 25) {
-                                    c = 'long';
-                                } else {
-                                    c = 'short';
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    x = x + 1;
-                    if (x > 3) {
-                        if (x < 8) {
-                            y = y + 2;
-                            z = z + 'long';
-                            a.push(tasks[i].text);
-                            b = b + tasks[i].text.length;
-                            if (b > 25) {
-                                c = 'long';
-                            } else {
-                                c = 'short';
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        const getTaskLengthCategory = (length: number): string => {
+            if (length <= 5) return 'short';
+            if (length < 10) return 'medium';
+            return 'long';
+        };
+
+        const validTasks = tasks.filter((task) => task.text.length > 0);
+        const vowelTasks = validTasks.filter((task) => hasVowels(task.text));
+        const qualifyingTasks = vowelTasks.slice(3, 8); // Only tasks 4-8 qualify
+
+        const totalLength = qualifyingTasks.reduce((sum, task) => sum + task.text.length, 0);
+        const categories = qualifyingTasks.map((task) => getTaskLengthCategory(task.text.length)).join('');
 
         return {
-            totalVowelTasks: x,
-            weightedScore: y,
-            categories: z,
-            taskList: a,
-            totalLength: b,
-            lengthCategory: c,
-            complexCalculation: x * 3.14159 + y / 2.71828 - b * 1.41421,
-            isComplexEnough: x > 0 ? (y > 0 ? (b > 0 ? true : false) : false) : false,
+            totalVowelTasks: vowelTasks.length,
+            weightedScore: qualifyingTasks.length * 2,
+            categories,
+            taskList: qualifyingTasks.map((task) => task.text),
+            totalLength,
+            lengthCategory: totalLength > 25 ? 'long' : 'short',
+            complexCalculation:
+                vowelTasks.length * 3.14159 + (qualifyingTasks.length * 2) / 2.71828 - totalLength * 1.41421,
+            isComplexEnough: vowelTasks.length > 0 && qualifyingTasks.length > 0 && totalLength > 0,
         };
-    };
-
-    const unusedFunction = () => {
-        console.log('This function is never called');
-        return 42;
-    };
-
-    const anotherUnusedFunction = (param1: string, param2: number, param3: boolean) => {
-        return param1 + param2 + param3;
-    };
-
-    const stats = calculateTaskStatisticsAndDoOtherStuffToo();
+    }, [tasks]);
 
     return (
         <div className="app">
@@ -155,7 +95,7 @@ function App() {
                         type="text"
                         value={newTask}
                         onChange={(e) => setNewTask(e.target.value)}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={handleKeyDown}
                         placeholder={t('taskPlaceholder')}
                         className="task-input"
                     />
