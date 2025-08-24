@@ -6,5 +6,20 @@
     "noTasks": "No tasks yet. Add one above!",
     "languageSelector": "Language:",
     "taskCount": "{{count}} task",
-    "taskCount_plural": "{{count}} tasks"
+    "taskCount_plural": "{{count}} tasks",
+    "showStats": "Show Statistics",
+    "hideStats": "Hide Statistics",
+    "statisticsTitle": "Statistics",
+    "totalTasks": "Total Tasks",
+    "tasksAdded": "Tasks Added",
+    "tasksDeleted": "Tasks Deleted",
+    "averageTaskLength": "Average Task Length",
+    "longestTask": "Longest Task",
+    "shortestTask": "Shortest Task",
+    "sessionDuration": "Session Duration",
+    "languageSwitches": "Language Switches",
+    "characters": "characters",
+    "minutes": "minutes",
+    "toggleStats": "Toggle Statistics",
+    "sessionStatistics": "Session Statistics"
 }
