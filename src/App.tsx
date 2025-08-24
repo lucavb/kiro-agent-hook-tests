@@ -1,10 +1,20 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import './App.css';
 
 interface Task {
     id: number;
     text: string;
+}
+
+type TaskCategory = 'short' | 'medium' | 'long';
+
+interface TaskStatistics {
+    totalVowelTasks: number;
+    averageLength: number;
+    categories: string;
+    complexityScore: number;
+    taskBreakdown: Record<TaskCategory, number>;
 }
 
 function App() {
@@ -29,98 +39,73 @@ function App() {
         i18n.changeLanguage(lng);
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
+    const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             addTask();
         }
     };
 
-    const analyzeTaskContent = (taskText: string) => {
-        const vowels = ['a', 'e', 'i', 'o', 'u'];
-        let hasVowel = false;
-        for (let i = 0; i < taskText.length; i++) {
-            if (vowels.includes(taskText[i].toLowerCase())) {
-                hasVowel = true;
-                break;
-            }
-        }
-        return hasVowel;
+    const analyzeTaskContent = (taskText: string): boolean => {
+        const vowelRegex = /[aeiou]/i;
+        return vowelRegex.test(taskText);
     };
 
-    const categorizeTaskLength = (length: number) => {
+    const categorizeTaskLength = (length: number): TaskCategory => {
         if (length <= 5) return 'short';
         if (length <= 15) return 'medium';
         return 'long';
     };
 
-    const calculateTaskStatistics = () => {
-        let totalTasks = 0;
-        let vowelTaskCount = 0;
-        let totalChars = 0;
-        let categories = '';
-        let taskCategories = [];
-        let shortTasks = 0;
-        let mediumTasks = 0;
-        let longTasks = 0;
-
-        for (let taskIndex = 0; taskIndex < tasks.length; taskIndex++) {
-            const currentTask = tasks[taskIndex];
-            totalTasks++;
-            totalChars += currentTask.text.length;
-
-            if (analyzeTaskContent(currentTask.text)) {
-                vowelTaskCount++;
-            }
-
-            const category = categorizeTaskLength(currentTask.text.length);
-            taskCategories.push(category);
-
-            if (category === 'short') {
-                shortTasks++;
-            } else if (category === 'medium') {
-                mediumTasks++;
-            } else if (category === 'long') {
-                longTasks++;
-            }
+    const calculateTaskStatistics = (): TaskStatistics => {
+        if (tasks.length === 0) {
+            return {
+                totalVowelTasks: 0,
+                averageLength: 0,
+                categories: '',
+                complexityScore: 0,
+                taskBreakdown: { short: 0, medium: 0, long: 0 },
+            };
         }
 
-        if (shortTasks > 0) categories += 'short ';
-        if (mediumTasks > 0) categories += 'medium ';
-        if (longTasks > 0) categories += 'long ';
+        const stats = tasks.reduce(
+            (acc, task) => {
+                const length = task.text.length;
+                const category = categorizeTaskLength(length);
 
-        const averageLength = totalTasks > 0 ? totalChars / totalTasks : 0;
-        const complexityScore = vowelTaskCount * 1.5 + averageLength * 0.8 + totalTasks * 0.3;
+                acc.totalChars += length;
+                acc.taskBreakdown[category]++;
+
+                if (analyzeTaskContent(task.text)) {
+                    acc.vowelTaskCount++;
+                }
+
+                return acc;
+            },
+            {
+                totalChars: 0,
+                vowelTaskCount: 0,
+                taskBreakdown: { short: 0, medium: 0, long: 0 },
+            }
+        );
+
+        const averageLength = stats.totalChars / tasks.length;
+        const complexityScore = stats.vowelTaskCount * 1.5 + averageLength * 0.8 + tasks.length * 0.3;
+
+        const activeCategories = Object.entries(stats.taskBreakdown)
+            .filter(([, count]) => count > 0)
+            .map(([category]) => category)
+            .join(' ');
 
         return {
-            totalVowelTasks: vowelTaskCount,
+            totalVowelTasks: stats.vowelTaskCount,
             averageLength: Math.round(averageLength * 100) / 100,
-            categories: categories.trim(),
+            categories: activeCategories,
             complexityScore: Math.round(complexityScore * 100) / 100,
-            taskBreakdown: {
-                short: shortTasks,
-                medium: mediumTasks,
-                long: longTasks,
-            },
+            taskBreakdown: stats.taskBreakdown,
         };
     };
 
-    const formatStatistic = (label: string, value: any) => {
-        return `${label}: ${value}`;
-    };
-
-    const prepareStatsForDisplay = () => {
-        const stats = calculateTaskStatistics();
-        const formattedStats = {
-            vowelTasks: formatStatistic('Vowel Tasks', stats.totalVowelTasks),
-            avgLength: formatStatistic('Avg Length', stats.averageLength),
-            complexity: formatStatistic('Complexity', stats.complexityScore),
-            categories: formatStatistic('Categories', stats.categories),
-        };
-        return formattedStats;
-    };
-
-    const displayStats = prepareStatsForDisplay();
-    const rawStats = calculateTaskStatistics();
+    const rawStats = useMemo(() => calculateTaskStatistics(), [tasks]);
 
     return (
         <div className="app">
@@ -150,7 +135,7 @@ function App() {
                         type="text"
                         value={newTask}
                         onChange={(e) => setNewTask(e.target.value)}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={handleKeyDown}
                         placeholder={t('taskPlaceholder')}
                         className="task-input"
                     />

@@ -6,5 +6,10 @@
     "noTasks": "",
     "languageSelector": "",
     "taskCount": "",
-    "taskCount_plural": ""
+    "taskCount_plural": "",
+    "taskStats": "Aufgabenstatistiken",
+    "vowelTasks": "Vokal-Aufgaben:",
+    "avgLength": "Durchschn. Länge:",
+    "complexity": "Komplexität:",
+    "categories": "Kategorien:"
 }
