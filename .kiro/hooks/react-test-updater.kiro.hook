@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "React Component Test Updater",
+  "description": "Monitors React component files for changes and automatically updates corresponding unit test files to cover newly added functionality",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**/*.tsx",
+      "src/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A React component file has been modified. Please analyze the changes and check if there is a corresponding unit test file (e.g., .spec.tsx or .test.tsx) in the same directory or nearby. If a test file exists, review it and update it to cover any newly added functionality, props, methods, or behavior changes in the component. If no test file exists, suggest creating one. Focus on maintaining comprehensive test coverage for the component's functionality."
+  }
+}
