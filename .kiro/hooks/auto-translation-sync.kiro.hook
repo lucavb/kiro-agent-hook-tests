@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "name": "Auto Translation Sync",
+  "description": "Monitor changes to localization files and automatically generate translations for all configured target languages while maintaining context and locale-specific conventions",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "public/locales/**/*.json",
+      "**/*.yaml",
+      "**/*.yml",
+      "**/locales/**/*.json",
+      "**/i18n/**/*.json",
+      "**/translations/**/*.json"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A localization file has been modified. Please analyze the changes and:\n\n1. Identify any new or modified text content in the changed file\n2. Determine the source language and target languages based on the file structure\n3. Generate accurate translations for all target languages, ensuring:\n   - Proper context and meaning are maintained\n   - Locale-specific conventions are followed\n   - Consistent terminology across all translations\n   - Appropriate formatting for the file type (JSON, YAML, etc.)\n4. Update the corresponding translation files with the new translations\n5. Preserve existing translations that haven't changed\n\nFocus on maintaining translation quality and consistency across all supported languages."
+  }
+}
