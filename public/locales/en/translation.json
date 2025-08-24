@@ -6,5 +6,10 @@
     "noTasks": "No tasks yet. Add one above!",
     "languageSelector": "Language:",
     "taskCount": "{{count}} task",
-    "taskCount_plural": "{{count}} tasks"
+    "taskCount_plural": "{{count}} tasks",
+    "taskStats": "Task Statistics",
+    "vowelTasks": "Vowel Tasks:",
+    "avgLength": "Avg Length:",
+    "complexity": "Complexity:",
+    "categories": "Categories:"
 }
